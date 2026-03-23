@@ -308,7 +308,7 @@ function selectFrame(el, val) {
    Size       : 2 × 6 inches  →  600 × 1800 px  (at 300 DPI)
    Frames     : always exactly 4
    Frame size : FRAME_W = 450 px (1.5 in), FRAME_H ≈ 412 px
-   Side pad   : 75 px each side  (0.25 in)
+   Side pad   : 30 px each side  (0.25 in)
    Gaps       : 14 px between frames
    Bottom pad : 58 px  (date label area)
 
