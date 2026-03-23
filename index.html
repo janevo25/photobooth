@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>♡ Photobooth</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+            href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=Inter:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+    />
+</head>
+<body>
+
+<!-- Flash overlay (camera shutter effect) -->
+<div id="flashOverlay"></div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 1 · LANDING
+════════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screenLanding">
+    <nav class="nav">
+        <div>
+            <div class="nav-brand">photobooth</div>
+            <div class="nav-sub">memory machine</div>
+        </div>
+    </nav>
+    <div class="page page-center" style="text-align:center">
+        <p class="eyebrow">♡ &nbsp;capture the moment</p>
+        <h1>Your <em>personal</em><br>photobooth strip</h1>
+        <div class="btn-row center">
+            <button class="btn btn-primary btn-lg" onclick="goTo('screenInput')">
+                Get started →
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2 · INPUT
+════════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screenInput">
+    <nav class="nav">
+        <div class="nav-brand">photobooth</div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('screenLanding')">← Back</button>
+    </nav>
+    <div class="page page-narrow" style="padding-top:2.5rem">
+        <p class="eyebrow">Step 1 of 3</p>
+        <h2>Add your photos</h2>
+        <p class="body-text">Choose 1–4 images</p>
+
+        <!-- ── Mode selector ─────────────────────────────────────── -->
+        <div class="option-grid" id="modeGrid">
+            <div class="option-card" onclick="selectMode('photo')">
+                <span class="oc-icon">📸</span>
+                <div class="oc-label">Take Photos</div>
+                <div class="oc-desc">3-second countdown × 4 shots</div>
+            </div>
+            <div class="option-card" onclick="selectMode('upload')">
+                <span class="oc-icon">🖼</span>
+                <div class="oc-label">Upload Photos</div>
+                <div class="oc-desc">JPG, PNG or WEBP · up to 4</div>
+            </div>
+        </div>
+
+        <!-- ── Camera UI ──────────────────────────────────────────── -->
+        <div id="cameraUI" style="display:none; margin-top:1.5rem">
+            <div class="cam-wrap" id="camWrap">
+                <video id="video" autoplay playsinline muted></video>
+                <div class="cd-overlay" id="countdown"></div>
+            </div>
+
+            <!-- Shown when camera access fails -->
+            <div id="camErrBox" class="err-box">
+                <strong>Camera access blocked</strong>
+                <span id="camErrMsg">Permission was denied.</span><br><br>
+                <b>How to fix:</b><br>
+                • Click the 🔒 / camera icon in your browser's address bar and allow camera.<br>
+                • Reload the page after granting permission.<br>
+                • If you opened this file directly (<code>file://</code>), camera won't work —
+                serve it via localhost or use the Upload option instead.
+            </div>
+
+            <p class="status-text" id="cameraStatus"></p>
+            <div class="thumb-row" id="cameraThumbStrip"></div>
+
+            <div class="btn-row" style="margin-top:1.25rem">
+                <button class="btn btn-primary btn-md" id="btnCapture" onclick="startPhotoCapture()">
+                    📸 &nbsp;Capture 4 photos
+                </button>
+                <button class="btn btn-ghost btn-md" onclick="resetMode()">↩ Change</button>
+            </div>
+        </div>
+
+        <!-- ── Upload UI ──────────────────────────────────────────── -->
+        <div id="uploadUI" style="display:none; margin-top:1.5rem">
+            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                <!-- Upload icon (inline SVG — no external dependency) -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <div class="uz-label">Click to select photos</div>
+                <div class="uz-sub">Up to 4 images · JPG PNG WEBP</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple
+                   onchange="handleUpload(event)" />
+
+            <div class="thumb-row" id="uploadThumbStrip" style="margin-top:.75rem"></div>
+            <p class="status-text" id="uploadStatus"></p>
+
+            <div class="btn-row" style="margin-top:.75rem">
+                <button class="btn btn-ghost btn-md" onclick="resetMode()">↩ Change</button>
+            </div>
+        </div>
+
+        <!-- Continue -->
+        <div class="divider"></div>
+        <div class="btn-row">
+            <button class="btn btn-primary btn-lg" id="btnToStyle"
+                    onclick="goTo('screenStyle')" disabled>
+                Continue to style →
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 3 · STYLE
+════════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screenStyle">
+    <nav class="nav">
+        <div class="nav-brand">photobooth</div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('screenInput')">← Back</button>
+    </nav>
+    <div class="page page-narrow" style="padding-top:2.5rem">
+        <p class="eyebrow">Step 2 of 3</p>
+        <h2>Style your strip</h2>
+        <p class="body-text">Pick a filter and a border colour.</p>
+
+        <div class="divider"></div>
+
+        <!-- Filter -->
+        <div style="margin-bottom:1.5rem">
+            <div class="section-label">Filter</div>
+            <div class="pill-group">
+                <div class="pill active" data-filter="color"
+                     onclick="selectFilter(this,'color')">🌸 &nbsp;Warm color</div>
+                <div class="pill" data-filter="bw"
+                     onclick="selectFilter(this,'bw')">🖤 &nbsp;Black &amp; white</div>
+            </div>
+        </div>
+
+        <!-- Frame / border colour -->
+        <div>
+            <div class="section-label">Border</div>
+            <div class="frame-grid">
+                <div class="frame-swatch active" data-frame="pink"
+                     onclick="selectFrame(this,'pink')">
+                    <div class="sw-preview"
+                         style="border-color:#d98080; background:#f9e8e8"></div>
+                    Pink
+                </div>
+                <div class="frame-swatch" data-frame="black"
+                     onclick="selectFrame(this,'black')">
+                    <div class="sw-preview"
+                         style="border-color:#1a1212; background:#1a1212"></div>
+                    Black
+                </div>
+                <div class="frame-swatch" data-frame="cream"
+                     onclick="selectFrame(this,'cream')">
+                    <div class="sw-preview"
+                         style="border-color:#c8b8a8; background:#faf6f0"></div>
+                    Cream
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="btn-row">
+            <button class="btn btn-primary btn-lg" onclick="goTo('screenProcess')">
+                Continue →
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 4 · PROCESS
+════════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screenProcess">
+    <nav class="nav">
+        <div class="nav-brand">photobooth</div>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('screenStyle')">← Back</button>
+    </nav>
+    <div class="page page-center">
+        <div class="process-card">
+            <p class="eyebrow" style="text-align:center">Step 3 of 3</p>
+            <h2 style="text-align:center">Develop your strip</h2>
+            <p class="body-text" style="text-align:center; margin-bottom:1.5rem">
+                Ready to apply your filter and assemble the 2×6 strip.
+            </p>
+            <div class="progress-wrap" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="status-text" id="processStatus" style="text-align:center">
+                Hit develop to begin.
+            </p>
+            <div class="btn-row center" style="margin-top:1.5rem">
+                <button class="btn btn-primary btn-lg" id="btnProcess"
+                        onclick="processStrip()">
+                    ✦ &nbsp;Develop strip
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 5 · OUTPUT
+════════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screenOutput">
+    <nav class="nav">
+        <div class="nav-brand">photobooth</div>
+        <button class="btn btn-ghost btn-sm" onclick="startOver()">Start over</button>
+    </nav>
+    <div class="page" style="padding-top:2.5rem">
+        <div class="two-col">
+
+            <!-- Strip preview (canvas sized by JS) -->
+            <div style="display:flex; justify-content:center">
+                <canvas id="outputCanvas"></canvas>
+            </div>
+
+            <!-- Download actions -->
+            <div style="padding-top:1rem">
+                <p class="eyebrow">Your strip is ready ♡</p>
+                <h2>Looking good!</h2>
+                <div class="divider"></div>
+                <div class="btn-row" style="flex-direction:column; align-items:flex-start">
+                    <button class="btn btn-primary btn-lg" onclick="downloadStrip()"
+                            style="width:100%; justify-content:center">
+                        ↓ &nbsp;Download PNG
+                    </button>
+                    <button class="btn btn-outline btn-lg" onclick="startOver()"
+                            style="width:100%; justify-content:center; margin-top:.5rem">
+                        ↩ &nbsp;Start over
+                    </button>
+                </div>
+                <p style="font-size:.75rem; color:var(--muted); margin-top:1.5rem; font-style:italic">
+                    ♡ photobooth memories ♡
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>

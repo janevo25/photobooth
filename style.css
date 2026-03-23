@@ -1,0 +1,438 @@
+/* ============================================================
+   style.css — Photobooth
+   ============================================================ */
+
+
+/* ── RESET ──────────────────────────────────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+html, body { height: 100%; width: 100%; }
+
+
+/* ── DESIGN TOKENS ──────────────────────────────────────────── */
+:root {
+    --bg:        #faf7f5;
+    --surface:   #ffffff;
+    --blush:     #f0d0d0;
+    --rose:      #d98080;
+    --mauve:     #b05f5f;
+    --ink:       #1a1212;
+    --muted:     #7a6b6b;
+    --border:    #e8dada;
+    --shadow:    0 2px 12px rgba(100,60,60,.10);
+    --shadow-lg: 0 8px 40px rgba(100,60,60,.14);
+}
+
+
+/* ── BASE ───────────────────────────────────────────────────── */
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+
+/* ── SCREENS ────────────────────────────────────────────────── */
+/* Each screen sits fixed over the viewport and fades in/out */
+.screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease;
+    overflow-y: auto;
+}
+.screen.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+.screen.exit {
+    opacity: 0;
+    transform: translateY(-14px);
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+
+/* ── NAV BAR ────────────────────────────────────────────────── */
+.nav {
+    width: 100%;
+    padding: 1.1rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--mauve);
+    letter-spacing: -.01em;
+}
+.nav-sub {
+    font-size: .72rem;
+    color: var(--muted);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-top: 1px;
+}
+
+
+/* ── PAGE BODY ──────────────────────────────────────────────── */
+.page {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+}
+.page-narrow { max-width: 640px; }
+.page-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 64px);
+}
+
+
+/* ── HEADINGS ───────────────────────────────────────────────── */
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    color: var(--ink);
+}
+h1 em { font-style: italic; color: var(--rose); }
+
+h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+
+.eyebrow {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: .75rem;
+}
+.body-text {
+    font-size: .95rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: .6rem;
+}
+
+
+/* ── BUTTONS ────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    transition: all .18s ease;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.btn:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.btn:disabled {
+    opacity: .4;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* Sizes */
+.btn-lg { padding: .9rem 2.2rem; font-size: 1rem;   border-radius: 12px; }
+.btn-md { padding: .7rem 1.6rem; font-size: .88rem; border-radius: 10px; }
+.btn-sm { padding: .5rem 1.1rem; font-size: .8rem;  border-radius: 8px;  }
+
+/* Variants */
+.btn-primary {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(26,18,18,.25);
+}
+.btn-primary:hover  { background: #2d1f1f; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,18,18,.3); }
+.btn-primary:active { transform: scale(.97); }
+
+.btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+}
+.btn-outline:hover  { border-color: var(--rose); color: var(--rose); transform: translateY(-1px); }
+.btn-outline:active { transform: scale(.97); }
+
+.btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { border-color: var(--muted); color: var(--ink); }
+
+/* Button row layout */
+.btn-row         { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+.btn-row.center  { justify-content: center; }
+
+
+/* ── DIVIDER ────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 2rem 0; }
+
+
+/* ── SECTION LABEL ──────────────────────────────────────────── */
+.section-label {
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .9rem;
+}
+
+
+/* ── OPTION CARDS (mode selector) ──────────────────────────── */
+.option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+.option-card {
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all .2s ease;
+    background: var(--surface);
+}
+.option-card:hover { border-color: var(--rose); transform: translateY(-2px); box-shadow: var(--shadow); }
+.option-card .oc-icon  { font-size: 2rem; display: block; margin-bottom: .6rem; }
+.option-card .oc-label { font-size: .9rem; font-weight: 600; color: var(--ink); }
+.option-card .oc-desc  { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+
+
+/* ── CAMERA PREVIEW ─────────────────────────────────────────── */
+.cam-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+    aspect-ratio: 4 / 3;
+    margin-bottom: .75rem;
+}
+/* Mirror the live preview horizontally so it feels like a mirror */
+.cam-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1);
+}
+
+/* Countdown number overlay */
+.cd-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(0,0,0,.6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s, font-size .12s ease;
+}
+
+
+/* ── STATUS TEXT ────────────────────────────────────────────── */
+.status-text {
+    font-size: .82rem;
+    color: var(--muted);
+    min-height: 1.3em;
+    margin: .4rem 0;
+}
+
+
+/* ── THUMBNAILS ─────────────────────────────────────────────── */
+.thumb-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .75rem; }
+.thumb-row img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    transition: border-color .2s, transform .15s;
+}
+.thumb-row img.captured   { border-color: var(--rose); transform: scale(1.04); }
+.thumb-row img.placeholder { opacity: .2; }
+
+
+/* ── UPLOAD ZONE ────────────────────────────────────────────── */
+.upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: var(--surface);
+}
+.upload-zone:hover        { border-color: var(--rose); background: rgba(240,208,208,.08); }
+.upload-zone svg          { display: block; margin: 0 auto .75rem; opacity: .35; }
+.upload-zone .uz-label    { font-size: .9rem; font-weight: 500; color: var(--ink); }
+.upload-zone .uz-sub      { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+#fileInput { display: none; }
+
+
+/* ── FILTER PILLS ───────────────────────────────────────────── */
+.pill-group { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
+.pill {
+    padding: .45rem 1.1rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all .18s;
+}
+.pill:hover  { border-color: var(--rose); color: var(--rose); }
+.pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+
+/* ── FRAME SWATCHES ─────────────────────────────────────────── */
+.frame-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+    margin-top: .6rem;
+}
+.frame-swatch {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem .75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+.frame-swatch .sw-preview {
+    width: 36px;
+    height: 52px;
+    border-radius: 4px;
+    margin: 0 auto .5rem;
+    border: 2px solid;
+}
+.frame-swatch:hover  { border-color: var(--rose); transform: translateY(-2px); }
+.frame-swatch.active { border-color: var(--ink); color: var(--ink); background: rgba(26,18,18,.04); }
+
+
+/* ── PROGRESS BAR ───────────────────────────────────────────── */
+.progress-wrap {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1rem 0;
+    display: none; /* shown via JS when processing starts */
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--rose), var(--mauve));
+    transition: width .3s ease;
+}
+
+
+/* ── PROCESS CARD ───────────────────────────────────────────── */
+.process-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: var(--shadow);
+}
+
+
+/* ── TWO-COLUMN OUTPUT LAYOUT ───────────────────────────────── */
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+@media (max-width: 680px) {
+    .two-col { grid-template-columns: 1fr; }
+}
+
+
+/* ── OUTPUT CANVAS ──────────────────────────────────────────── */
+/* No border-radius — the strip has sharp edges by design.
+   JS sets the intrinsic width/height; CSS controls display size. */
+#outputCanvas {
+    display: block;
+    max-width: 100%;
+    box-shadow: 0 12px 48px rgba(0,0,0,.18);
+}
+
+
+/* ── FLASH OVERLAY ──────────────────────────────────────────── */
+#flashOverlay {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity .1s ease;
+}
+
+
+/* ── CAMERA ERROR BOX ───────────────────────────────────────── */
+.err-box {
+    background: #fff5f5;
+    border: 1.5px solid #fcc;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    font-size: .85rem;
+    color: #8b3333;
+    line-height: 1.6;
+    margin-top: 1rem;
+    display: none; /* shown via JS on camera error */
+}
+.err-box strong { display: block; margin-bottom: .3rem; }
